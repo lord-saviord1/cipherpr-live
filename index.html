@@ -274,7 +274,7 @@
   /* ---------- INTERACTIVE FALLING 3D PIECES ---------- */
   #falling3DLayer{ position: fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
   .falling3d-outer{ position:absolute; top:-40px; transform: translateX(-50%); }
-  .falling3d-item{ opacity:.5; animation-name: fall3d; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .falling3d-item{ opacity:.25; animation-name: fall3d; animation-timing-function: linear; animation-iteration-count: infinite; }
   @keyframes fall3d{ 0%{ transform: translateY(-5vh) rotate(0deg); } 100%{ transform: translateY(105vh) rotate(8deg); } }
   @keyframes clickPulse3d{ 0%{ transform: scale(1) rotate(0deg); } 45%{ transform: scale(1.7) rotate(18deg); } 100%{ transform: scale(1) rotate(0deg); } }
   .falling3d-item canvas.pulse{ animation: clickPulse3d .5s ease; }
@@ -346,7 +346,7 @@ nav .links a{ white-space:nowrap; }
 @media (max-width:640px){ .facet-strip a .role{ display:none; } .facet-strip{ gap:2px; } .facet-strip a{ padding:5px 10px; } }
 
 /* ---- ambient corner solids: smaller and softer so they never compete with copy ---- */
-.ambient-3d{ width:56px !important; height:56px !important; opacity:.7 !important; }
+.ambient-3d{ width:72px !important; height:72px !important; opacity:.35 !important; }
 
 /* ---- label tracking to match the portfolio's "// eyebrow" style ---- */
 .eyebrow, .tag, .client-tag, .hero-half .tag, .editorial .eyebrow, .orgs .eyebrow, .collab-cta .eyebrow, header.page-header .eyebrow{ letter-spacing:.08em; }
@@ -633,10 +633,10 @@ nav .links a{ white-space:nowrap; }
   }
   function buildSolid(kind, illo, u, color) {
     var a = new Zdog.Anchor({ addTo: illo });
-    if (kind === 'cube') cube(a, u, u * .22, color);
-    else if (kind === 'pyramid') pyramid(a, u, u * .22, color);
-    else if (kind === 'gem') gem(a, u * 1.05, u * 1.4, u * .2, color, color);
-    else prism(a, 8, u * 1.1, u * .85, u * .16, color);
+    if (kind === 'cube') cube(a, u, u * .13, color);
+    else if (kind === 'pyramid') pyramid(a, u, u * .13, color);
+    else if (kind === 'gem') gem(a, u * 1.05, u * 1.4, u * .12, color, color);
+    else prism(a, 8, u * 1.1, u * .85, u * .1, color);
   }
 
   /* ---------- falling 3D pieces: this facet's signature solid, plus a few of the others ---------- */
@@ -645,7 +645,7 @@ nav .links a{ white-space:nowrap; }
     var layer = document.getElementById('falling3DLayer');
     if (!layer) { layer = document.createElement('div'); layer.id = 'falling3DLayer'; layer.setAttribute('aria-hidden', 'true'); document.body.insertBefore(layer, document.body.firstChild); }
     try {
-      var count = isMobile ? 6 : 13, size = isMobile ? 26 : 34, unit = isMobile ? 6 : 7.5;
+      var count = isMobile ? 10 : 18, size = isMobile ? 36 : 46, unit = isMobile ? 8 : 10, dpr = Math.min(window.devicePixelRatio || 1, 3);
       var others = ['cube', 'pyramid', 'gem', 'octagon'].filter(function (k) { return k !== S.sig; });
       var kinds = [S.sig, S.sig, S.sig, others[0], S.sig, others[1], S.sig, others[2]];
       var lw = 92 / count, lanes = [], i;
@@ -673,10 +673,10 @@ nav .links a{ white-space:nowrap; }
         var item = document.createElement('div'); item.className = 'falling3d-item';
         var dur = 30 + Math.random() * 30;
         item.style.animationDuration = dur + 's'; item.style.animationDelay = (-Math.random() * dur) + 's';
-        var canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+        var canvas = document.createElement('canvas'); canvas.width = size * dpr; canvas.height = size * dpr; canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
         item.appendChild(canvas); outer.appendChild(item); layer.appendChild(outer);
         (function (canvas, idx) {
-          var illo = new Zdog.Illustration({ element: canvas, zoom: 1 });
+          var illo = new Zdog.Illustration({ element: canvas, zoom: dpr });
           buildSolid(kinds[idx % kinds.length], illo, unit, S.palette[idx % S.palette.length]);
           var spin = .006 + Math.random() * .006, burstUntil = 0;
           (function loop() { var b = Date.now() < burstUntil ? 6 : 1; illo.rotate.y += spin * b; illo.rotate.x += spin * .6 * b; illo.updateRenderGraph(); requestAnimationFrame(loop); })();
@@ -803,10 +803,10 @@ nav .links a{ white-space:nowrap; }
 </script>
 
 <!-- 3D + interactivity layer — same components/fixes as the portfolio and cipherpr.me -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js" defer crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js" defer crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/zdog@1.1.3/dist/zdog.dist.min.js" defer crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer crossorigin="anonymous"></script>
+<script src="https://unpkg.com/three@0.134.0/build/three.min.js" defer crossorigin="anonymous"></script>
+<script src="https://unpkg.com/vanta@0.5.24/dist/vanta.net.min.js" defer crossorigin="anonymous"></script>
+<script src="https://unpkg.com/zdog@1.1.3/dist/zdog.dist.min.js" defer crossorigin="anonymous"></script>
+<script src="https://unpkg.com/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer crossorigin="anonymous"></script>
 <script defer>
   window.addEventListener('load', function(){
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
