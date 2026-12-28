@@ -374,6 +374,27 @@ nav .links a{ white-space:nowrap; }
 /* ==FACET-CHROME END== */
 
 </style>
+<!-- cipherpr-seo:start -->
+<meta name="description" content="Live web projects built and shipped by Daniel Savior Ozoemena, each running on its own cipherpr.live subdomain.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://cipherpr.live/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cipher PR">
+<meta property="og:title" content="Live Projects — Cipher PR / itz.sCipher">
+<meta property="og:description" content="Live web projects built and shipped by Daniel Savior Ozoemena, each running on its own cipherpr.live subdomain.">
+<meta property="og:url" content="https://cipherpr.live/">
+<meta property="og:image" content="https://portfolio.cipherpr.me/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Live Projects — Cipher PR / itz.sCipher">
+<meta name="twitter:description" content="Live web projects built and shipped by Daniel Savior Ozoemena, each running on its own cipherpr.live subdomain.">
+<meta name="twitter:image" content="https://portfolio.cipherpr.me/og-image.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Cipher PR","url":"https://cipherpr.live/","description":"Live web projects built and shipped by Daniel Savior Ozoemena, each running on its own cipherpr.live subdomain.","publisher":{"@type":"Person","name":"Daniel Savior Ozoemena","url":"https://portfolio.cipherpr.me/"}}</script>
+<!-- cipherpr-seo:end -->
 </head>
 <body>
 <div id="falling3DLayer" aria-hidden="true"></div>
@@ -1008,5 +1029,31 @@ nav .links a{ white-space:nowrap; }
     })();
   });
 </script>
+<!-- cipherpr-wire:start -->
+<script>
+/* Adds projects from the admin as cards (skips ones already in the grid). The fetch normally finishes before the page load event, which is when your own animation reads the cards. */
+(function(){
+  var grid=document.getElementById('project-grid');if(!grid)return;
+  var ctl=window.AbortController?new AbortController():null,tm=ctl&&setTimeout(function(){ctl.abort();},2500);
+  fetch('https://admin.cipherpr.live/api/public/projects?limit=200',ctl?{signal:ctl.signal}:{}).then(function(r){return r.ok?r.json():[];}).then(function(list){
+  if(!Array.isArray(list))return;
+  var have={};grid.querySelectorAll('a.project-card').forEach(function(a){have[a.getAttribute('href')]=1;});
+  list.forEach(function(p){
+    var href='https://'+p.slug+'.cipherpr.live';if(have[href])return;
+    var a=document.createElement('a');a.className='project-card';a.href=href;a.target='_blank';a.rel='noopener';
+    var st=document.createElement('span');st.className='status'+(p.status==='live'?'':' dim');st.textContent=p.status==='live'?'live':'building';
+    var pv=document.createElement('div');pv.className='preview';
+    var cb=document.createElement('div');cb.className='card-body';
+    var n=document.createElement('div');n.className='name';n.textContent=p.name;
+    var d=document.createElement('div');d.className='desc';d.textContent=p.description||'';
+    var u=document.createElement('div');u.className='url';u.textContent=p.slug+'.cipherpr.live';
+    var iw=document.createElement('div');iw.className='icon-wrap';var ic=document.createElement('i');ic.setAttribute('data-lucide',p.icon||'globe');iw.appendChild(ic);cb.appendChild(iw);cb.appendChild(n);cb.appendChild(d);cb.appendChild(u);
+    a.appendChild(st);a.appendChild(pv);a.appendChild(cb);grid.appendChild(a);
+  });
+  }).catch(function(){});
+})();
+</script>
+
+<!-- cipherpr-wire:end -->
 </body>
 </html>
