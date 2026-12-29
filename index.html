@@ -1031,29 +1031,35 @@ nav .links a{ white-space:nowrap; }
 </script>
 <!-- cipherpr-wire:start -->
 <script>
-/* Adds projects from the admin as cards (skips ones already in the grid). The fetch normally finishes before the page load event, which is when your own animation reads the cards. */
+/* Projects from the admin. Cards already on the page are updated in place (name, description, status);
+   projects the page does not have yet are added. Cards the admin does not list are left untouched. */
 (function(){
   var grid=document.getElementById('project-grid');if(!grid)return;
   var ctl=window.AbortController?new AbortController():null,tm=ctl&&setTimeout(function(){ctl.abort();},2500);
   fetch('https://admin.cipherpr.live/api/public/projects?limit=200',ctl?{signal:ctl.signal}:{}).then(function(r){return r.ok?r.json():[];}).then(function(list){
-  if(!Array.isArray(list))return;
-  var have={};grid.querySelectorAll('a.project-card').forEach(function(a){have[a.getAttribute('href')]=1;});
-  list.forEach(function(p){
-    var href='https://'+p.slug+'.cipherpr.live';if(have[href])return;
-    var a=document.createElement('a');a.className='project-card';a.href=href;a.target='_blank';a.rel='noopener';
-    var st=document.createElement('span');st.className='status'+(p.status==='live'?'':' dim');st.textContent=p.status==='live'?'live':'building';
-    var pv=document.createElement('div');pv.className='preview';
-    var cb=document.createElement('div');cb.className='card-body';
-    var n=document.createElement('div');n.className='name';n.textContent=p.name;
-    var d=document.createElement('div');d.className='desc';d.textContent=p.description||'';
-    var u=document.createElement('div');u.className='url';u.textContent=p.slug+'.cipherpr.live';
-    var iw=document.createElement('div');iw.className='icon-wrap';var ic=document.createElement('i');ic.setAttribute('data-lucide',p.icon||'globe');iw.appendChild(ic);cb.appendChild(iw);cb.appendChild(n);cb.appendChild(d);cb.appendChild(u);
-    a.appendChild(st);a.appendChild(pv);a.appendChild(cb);grid.appendChild(a);
-  });
+    if(!Array.isArray(list))return;
+    function norm(u){return String(u||'').replace(/\/+$/,'').toLowerCase();}
+    function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+    var cards={};grid.querySelectorAll('a.project-card').forEach(function(a){cards[norm(a.getAttribute('href'))]=a;});
+    list.forEach(function(p){
+      var href='https://'+p.slug+'.cipherpr.live',a=cards[norm(href)],live=p.status==='live';
+      if(a){
+        var n=a.querySelector('.name'),d=a.querySelector('.desc'),s=a.querySelector('.status');
+        if(n&&p.name)n.textContent=p.name;
+        if(d&&p.description)d.textContent=p.description;
+        if(s){s.textContent=live?'live':'building';s.classList.toggle('dim',!live);}
+        return;
+      }
+      a=el('a','project-card');a.href=href;a.target='_blank';a.rel='noopener';
+      var st=el('span','status'+(live?'':' dim'),live?'live':'building');
+      var pv=el('div','preview'),cb=el('div','card-body'),iw=el('div','icon-wrap'),ic=document.createElement('i');
+      ic.setAttribute('data-lucide',p.icon||'globe');iw.appendChild(ic);
+      cb.appendChild(iw);cb.appendChild(el('div','name',p.name));cb.appendChild(el('div','desc',p.description||''));cb.appendChild(el('div','url',p.slug+'.cipherpr.live'));
+      a.appendChild(st);a.appendChild(pv);a.appendChild(cb);grid.appendChild(a);
+    });
   }).catch(function(){});
 })();
 </script>
-
 <!-- cipherpr-wire:end -->
 </body>
 </html>
